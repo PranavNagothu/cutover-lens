@@ -25,6 +25,7 @@ def reconcile(cases, thresholds):
         documents = (result.get("analyzeResult") or {}).get("documents") or []
         fields = documents[0].get("fields", {}) if len(documents) == 1 else {}
         reasons = []
+        candidates = {}
         if result.get("status") != "succeeded":
             reasons.append({"reason": "analysis_failed"})
         elif len(documents) != 1:
@@ -36,6 +37,11 @@ def reconcile(cases, thresholds):
             confidence = field.get("confidence")
             legacy_value = normalized(case.get("legacy", {}).get(name))
             expected = normalized(case.get("ground_truth", {}).get(name))
+            candidates[name] = {
+                "extracted": field.get("valueString") or field.get("content"),
+                "legacy": case.get("legacy", {}).get(name),
+                "confidence": confidence,
+            }
             stats = totals[name]
             stats["nonempty"] += bool(value)
             if expected:
@@ -53,8 +59,11 @@ def reconcile(cases, thresholds):
             if value and legacy_value and value != legacy_value:
                 reasons.append({"field": name, "reason": "legacy_output_mismatch"})
 
-        decisions.append({"id": case["id"], "status": "review" if reasons else "accepted",
-                          "reasons": reasons})
+        decision = {"id": case["id"], "status": "review" if reasons else "accepted",
+                    "reasons": reasons}
+        if reasons:
+            decision["candidates"] = candidates
+        decisions.append(decision)
 
     metrics = {
         name: {

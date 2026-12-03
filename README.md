@@ -32,6 +32,22 @@ confidence without requiring local OCR tools.
 python reconcile.py fixtures.json
 ```
 
+## Resolve exceptions
+
+```sh
+python scan.py samples/manifest.json > report.json
+python review.py report.json samples/reviewer-decisions.json
+```
+
+The queue includes candidate fields, confidence scores, and legacy values.
+The reviewer decision file approves, corrects, or rejects each selected case.
+The review report keeps corrections separate from audit events, which record
+only a synthetic document ID, reviewer identifier, decision, and corrected
+field names. Accuracy scores reflect the pre-review OCR results. The reviewer
+identifier is an input label for the demo. A deployed workflow would derive it
+from an authenticated identity and store the restricted review data separately
+from operational telemetry.
+
 ## Optional Azure OCR backend
 
 Install `azure-ai-documentintelligence>=1.0,<2` and configure
@@ -51,18 +67,25 @@ a configured service and has not been verified against a live endpoint.
 1. **Inventory the existing workflow.** Record Appian intake events, document
    types, required fields, confidence rules, exception queues, review ownership,
    and downstream JSON contracts with business and operations stakeholders.
-2. **Map the replacement.** Use Azure Blob Storage for intake and Azure Functions
-   to collect Document Intelligence results. Keep a stable document identifier
-   and map both OCR outputs into the same downstream field contract.
+2. **Map the replacement.** Store originals in Azure Blob Storage and enqueue
+   document IDs in Azure Service Bus. A queue-triggered Azure Function calls
+   Azure AI Document Intelligence. Use a stable document ID for retries and
+   route exhausted retries to a dead-letter queue. Map both OCR outputs into the
+   same downstream field contract.
 3. **Run parallel validation.** Compare outputs on the same labeled documents.
    Track per-field accuracy, agreement, review rate, and downstream delivery
    failures. Require stakeholder sign-off on acceptance criteria before cutover.
 4. **Stage cutover and rollback.** Route one form type at a time to Azure. Keep
    Appian intake available through the observation window. Revert routing if
    accuracy or exception rates breach agreed limits, and reconcile in-flight work.
-5. **Protect healthcare data in production.** Design restricted access to
-   document storage and the review queue, redact field contents from operational
-   logs, and include document IDs and status transitions in an audit trail.
+5. **Protect healthcare data in production.** Limit document and review access
+   by role. Use managed identities for service access and Azure Key Vault for
+   secrets where required. Keep document fields, corrections, and storage
+   access tokens out of operational telemetry. Restrict access to reviewer audit
+   events and use internal IDs for traceability.
+6. **Monitor the transition.** Use Azure Monitor to alert on Function errors,
+   queue backlogs, dead-letter counts, and review rates. Send aggregate metrics
+   and processing status rather than OCR payloads to monitoring.
 
 These are design steps for a future deployment. The project uses mock Appian
 exports and has no live Appian workflow integration.
@@ -72,4 +95,7 @@ exports and has no live Appian workflow integration.
 - [Azure Document Intelligence Python client](https://learn.microsoft.com/en-us/python/api/overview/azure/ai-documentintelligence-readme)
 - [Azure document classification architecture](https://learn.microsoft.com/en-us/azure/architecture/example-scenario/ai/automate-document-classification-durable-functions)
 - [Azure extraction accuracy and confidence](https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/concept-accuracy-confidence)
+- [Azure Functions Service Bus triggers](https://learn.microsoft.com/azure/azure-functions/functions-bindings-service-bus-trigger)
+- [Key Vault references for Azure Functions](https://learn.microsoft.com/azure/app-service/app-service-key-vault-references)
+- [Monitor Azure Functions](https://learn.microsoft.com/azure/azure-functions/functions-monitoring)
 - [Azure Strangler Fig migration pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig)

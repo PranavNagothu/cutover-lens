@@ -1,0 +1,18 @@
+[
+  {
+    "id": "provider-mismatch",
+    "reviewer": "demo-reviewer",
+    "decision": "approve"
+  },
+  {
+    "id": "claim-missing",
+    "reviewer": "demo-reviewer",
+    "decision": "correct",
+    "fields": {"ProviderName": "Example Medical"}
+  },
+  {
+    "id": "unknown-form",
+    "reviewer": "demo-reviewer",
+    "decision": "reject"
+  }
+]
