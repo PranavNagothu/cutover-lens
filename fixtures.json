@@ -1,0 +1,37 @@
+{
+  "thresholds": {"ClaimId": 0.95, "ProviderName": 0.90},
+  "cases": [
+    {
+      "id": "synthetic-1",
+      "azure_result": {"status": "succeeded", "analyzeResult": {"documents": [{"fields": {
+        "ClaimId": {"valueString": "TEST-101", "confidence": 0.99},
+        "ProviderName": {"valueString": "Example Clinic", "confidence": 0.98}
+      }}]}},
+      "legacy": {"ClaimId": "TEST-101", "ProviderName": "EXAMPLE CLINIC"},
+      "ground_truth": {"ClaimId": "TEST-101", "ProviderName": "Example Clinic"}
+    },
+    {
+      "id": "synthetic-2",
+      "azure_result": {"status": "succeeded", "analyzeResult": {"documents": [{"fields": {
+        "ClaimId": {"valueString": "TEST-102", "confidence": 0.89},
+        "ProviderName": {"valueString": "Example Health", "confidence": 0.97}
+      }}]}},
+      "legacy": {"ClaimId": "TEST-102", "ProviderName": "Example Health West"},
+      "ground_truth": {"ClaimId": "TEST-102", "ProviderName": "Example Health"}
+    },
+    {
+      "id": "synthetic-3",
+      "azure_result": {"status": "succeeded", "analyzeResult": {"documents": [{"fields": {
+        "ClaimId": {"valueString": "TEST-103", "confidence": 0.97}
+      }}]}},
+      "legacy": {"ClaimId": "TEST-103", "ProviderName": "Example Medical"},
+      "ground_truth": {"ClaimId": "TEST-103", "ProviderName": "Example Medical"}
+    },
+    {
+      "id": "synthetic-4",
+      "azure_result": {"status": "failed"},
+      "legacy": {"ClaimId": "TEST-104", "ProviderName": "Fictional Care"},
+      "ground_truth": {"ClaimId": "TEST-104", "ProviderName": "Fictional Care"}
+    }
+  ]
+}
