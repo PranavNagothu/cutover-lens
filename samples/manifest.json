@@ -1,0 +1,56 @@
+{
+  "thresholds": {
+    "ClaimId": 0.8,
+    "ProviderName": 0.8
+  },
+  "cases": [
+    {
+      "id": "claim-clean",
+      "pdf": "claim-clean.pdf",
+      "ground_truth": {
+        "ClaimId": "SYN-101",
+        "ProviderName": "Example Clinic"
+      },
+      "legacy": {
+        "ClaimId": "SYN-101",
+        "ProviderName": "Example Clinic"
+      }
+    },
+    {
+      "id": "provider-mismatch",
+      "pdf": "provider-mismatch.pdf",
+      "ground_truth": {
+        "ClaimId": "SYN-102",
+        "ProviderName": "Example Health"
+      },
+      "legacy": {
+        "ClaimId": "SYN-102",
+        "ProviderName": "Example Health West"
+      }
+    },
+    {
+      "id": "claim-missing",
+      "pdf": "claim-missing.pdf",
+      "ground_truth": {
+        "ClaimId": "SYN-103",
+        "ProviderName": "Example Medical"
+      },
+      "legacy": {
+        "ClaimId": "SYN-103",
+        "ProviderName": "Example Medical"
+      }
+    },
+    {
+      "id": "unknown-form",
+      "pdf": "unknown-form.pdf",
+      "ground_truth": {
+        "ClaimId": "SYN-104",
+        "ProviderName": "Fictional Care"
+      },
+      "legacy": {
+        "ClaimId": "SYN-104",
+        "ProviderName": "Fictional Care"
+      }
+    }
+  ]
+}
